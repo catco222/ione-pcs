@@ -60,10 +60,10 @@ function writeLang(next: Lang) {
 }
 
 export function LanguageProvider({
-  initialLang,
+  initialLang = "en",
   children,
 }: {
-  initialLang: Lang;
+  initialLang?: Lang;
   children: React.ReactNode;
 }) {
   const lang = useSyncExternalStore(subscribe, getSnapshot, () => initialLang);

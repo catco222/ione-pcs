@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+
+# Disallow obvious scrape traps; real product pages stay indexable.
+Disallow: /api/
+
+Sitemap: https://ione.mn/sitemap.xml

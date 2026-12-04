@@ -1,6 +1,23 @@
 const RECIPIENT = "tenuunrxr@gmail.com";
 const DEFAULT_FROM = "iOne <onboarding@resend.dev>";
 
+/** Simple per-IP throttle to cut bot spam CPU on Hobby. */
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX = 5;
+const hits = new Map<string, number[]>();
+
+function allowed(ip: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX) {
+    hits.set(ip, recent);
+    return false;
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  return true;
+}
+
 type ContactPayload = {
   name: string;
   email: string;
@@ -47,6 +64,14 @@ function letter(fields: ContactPayload): string {
 }
 
 export async function POST(request: Request) {
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  if (!allowed(ip)) {
+    return Response.json({ ok: false }, { status: 429 });
+  }
+
   let payload: unknown;
   try {
     payload = await request.json();
